@@ -6,6 +6,12 @@ on:
   push:
     branches: [v2]
     paths: ['src/content/nouvelles/fr/**']
+  # Relance manuelle : Actions > Annonce Discord > Run workflow.
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: 'Nom du fichier de la nouvelle, sans .md (ex. 2026-12-03-on-a-les-cles)'
+        required: true
 
 jobs:
   annonce:
@@ -22,3 +28,4 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           BEFORE_SHA: ${{ github.event.before }}
           AFTER_SHA: ${{ github.sha }}
+          SLUG: ${{ inputs.slug }}
