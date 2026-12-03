@@ -4,7 +4,7 @@ categorie: nouvelle
 date: 2026-12-03
 resume: Paper in the windows, light behind it. Something is taking shape on rue
   de la Montagne.
-image: /images/nouvelles/affiche-vitrine-·-lettre-2x.png
+image: /images/nouvelles/affiche-chantier-theo.png
 dans_nouvelles: false
 draft: false
 ---

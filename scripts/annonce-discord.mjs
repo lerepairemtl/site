@@ -12,11 +12,28 @@ if (!webhook || !before || !after) {
   process.exit(0);
 }
 
-const added = execSync(`git diff --name-only --diff-filter=A ${before} ${after} -- src/content/nouvelles/fr/`, {
-  encoding: 'utf8',
-})
+// core.quotePath=false : sans ça, Git échappe les noms accentués et le filtre .md les rate.
+// --no-renames : une publication renommée compte comme un ajout.
+const added = execSync(
+  `git -c core.quotePath=false diff --no-renames --name-only --diff-filter=A ${before} ${after} -- src/content/nouvelles/fr/`,
+  {
+    encoding: 'utf8',
+  },
+)
   .split('\n')
   .filter((f) => f.endsWith('.md'));
+
+// Le site est reconstruit par Cloudflare après le commit : on attend que la page (et son image)
+// soient en ligne avant d'annoncer, sinon Discord affiche un lien ou une image brisés.
+async function enLigne(adresse, essais = 24) {
+  for (let i = 0; i < essais; i++) {
+    try {
+      if ((await fetch(adresse, { method: 'HEAD' })).ok) return true;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 15000));
+  }
+  return false;
+}
 
 const labels = { sortie: 'Sortie', arrivage: 'Arrivage', evenement: 'Événement', nouvelle: 'Nouvelle' };
 
@@ -28,7 +45,7 @@ for (const file of added) {
   if (get('draft') === 'true') continue;
 
   const slug = file.split('/').pop().replace(/\.md$/, '');
-  const url = `${site}/nouvelles/${slug}/`;
+  const url = encodeURI(`${site}/nouvelles/${slug}/`);
   const image = get('image');
   const embed = {
     title: get('title'),
@@ -36,8 +53,10 @@ for (const file of added) {
     url,
     color: 0xd9b77c,
     footer: { text: [labels[get('categorie')] ?? 'Nouvelle', get('univers')].filter(Boolean).join(' · ') },
-    ...(image && { image: { url: image.startsWith('http') ? image : site + image } }),
+    ...(image && { image: { url: encodeURI(image.startsWith('http') ? image : site + image) } }),
   };
+  const pret = (await enLigne(url)) && (!embed.image || (await enLigne(embed.image.url)));
+  if (!pret) console.log(`Page pas encore en ligne après 6 minutes, annonce envoyée quand même : ${url}`);
   const res = await fetch(webhook, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

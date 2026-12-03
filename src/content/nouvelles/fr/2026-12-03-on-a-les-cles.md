@@ -4,7 +4,7 @@ categorie: nouvelle
 date: 2026-12-03
 resume: Du papier dans les vitrines, de la lumière derrière. Quelque chose se
   prépare rue de la Montagne.
-image: /images/nouvelles/affiche-vitrine-·-lettre-2x.png
+image: /images/nouvelles/affiche-chantier-theo.png
 dans_nouvelles: false
 draft: false
 ---

@@ -19,6 +19,12 @@ locale: fr
 site_url: https://lerepairemtl.com
 display_url: https://lerepairemtl.com
 
+# Adresses et noms de fichiers sans accents ni caractères spéciaux (« clés » devient « cles »).
+slug:
+  encoding: ascii
+  clean_accents: true
+  sanitize_replacement: '-'
+
 media_folder: public/images/nouvelles
 public_folder: /images/nouvelles
 
